@@ -173,6 +173,9 @@ class ReportService extends Model
         $count = (int) $jobs['jobs'];
         $expenses = (float) $exp['total'];
         $direct = (float) $exp['direct'];
+        // What gross profit deducts: ALL expenses (default), or only categories marked "cost of service".
+        $basis = setting('gross_profit_basis', 'all') === 'direct' ? 'direct' : 'all';
+        $costOfSales = $basis === 'direct' ? $direct : $expenses;
 
         return [
             'jobs'          => $count,
@@ -182,13 +185,15 @@ class ReportService extends Model
             'receivables'   => max(0.0, (float) $jobs['receivables']),
             'expenses'      => $expenses,
             'direct_costs'  => $direct,
+            'cost_of_sales' => $costOfSales,
+            'gross_basis'   => $basis,
             'expenses_cash' => (float) $exp['from_cash'],
             'expenses_bank' => (float) $exp['from_bank'],
-            'operating'     => $expenses - $direct,
+            'operating'     => $expenses - $costOfSales,
             'cash_total'    => (float) $cash['total'],
             'cash_cash'     => (float) $cash['cash'],
             'cash_bank'     => (float) $cash['total'] - (float) $cash['cash'],
-            'gross_profit'  => $revenue - $direct,
+            'gross_profit'  => $revenue - $costOfSales,
             'net_profit'    => $revenue - $expenses,
             'trend'         => self::trend($from, $to),
             'collection_rate' => $revenue > 0 ? max(0.0, min(100.0, round(($revenue - max(0.0, (float) $jobs['receivables'])) / $revenue * 100, 1))) : 0.0,

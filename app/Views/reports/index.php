@@ -10,7 +10,7 @@ $cards = [
     ['Receivables',     money($s['receivables']),         'Billed but not yet paid',                           'file-text',    'red'],
     ['Total expenses',  money($s['expenses']),            'Cash ' . money($s['expenses_cash']) . ' · Bank ' . money($s['expenses_bank']),                            'credit-card',  'red'],
     ['Bank / Cash',     money($s['cash_total']),          'Cash ' . money($s['cash_cash']) . ' · Bank ' . money($s['cash_bank']), 'wallet', 'brass'],
-    ['Gross profit',    money($s['gross_profit']),        'Revenue less direct costs (' . money($s['direct_costs']) . ')',        'percent', 'green'],
+    ['Gross profit',    money($s['gross_profit']),        ($s['gross_basis'] === 'all' ? 'Revenue less all expenses (' : 'Revenue less direct costs (') . money($s['cost_of_sales']) . ')',        'percent', 'green'],
 ];
 $neg = fn(float $v) => $v < 0 ? 'text-red-700 dark:text-red-300' : '';
 ?>
@@ -76,13 +76,28 @@ $neg = fn(float $v) => $v < 0 ? 'text-red-700 dark:text-red-300' : '';
         <table class="num mt-3 w-full text-sm">
             <tbody>
                 <tr><td class="py-1.5">Revenue</td><td class="text-right"><?= money($s['revenue']) ?></td></tr>
-                <tr><td class="py-1.5 text-muted">Less: direct costs</td><td class="text-right text-muted">(<?= money($s['direct_costs']) ?>)</td></tr>
+                <tr><td class="py-1.5 text-muted"><?= $s['gross_basis'] === 'all' ? 'Less: expenses' : 'Less: direct costs' ?></td><td class="text-right text-muted">(<?= money($s['cost_of_sales']) ?>)</td></tr>
                 <tr class="border-t border-line font-semibold"><td class="py-1.5">Gross profit</td><td class="text-right <?= $neg($s['gross_profit']) ?>"><?= money($s['gross_profit']) ?></td></tr>
-                <tr><td class="py-1.5 text-muted">Less: operating expenses</td><td class="text-right text-muted">(<?= money($s['operating']) ?>)</td></tr>
+                <tr><td class="py-1.5 text-muted">Less: other operating expenses</td><td class="text-right text-muted">(<?= money($s['operating']) ?>)</td></tr>
                 <tr class="border-t-2 border-fg font-bold"><td class="py-2">Net profit</td><td class="text-right <?= $neg($s['net_profit']) ?>"><?= money($s['net_profit']) ?></td></tr>
             </tbody>
         </table>
-        <p class="hint mt-3">Direct costs are the expense categories marked as "cost of service". Change them under Expenses → Manage categories.</p>
+        <form method="post" action="<?= url('/reports/basis') ?>" class="mt-4 border-t border-line pt-3">
+            <?= csrf_field() ?>
+            <label class="label" for="gross_basis">Gross profit deducts</label>
+            <div class="flex gap-2">
+                <select class="input" id="gross_basis" name="basis">
+                    <option value="all" <?= $s['gross_basis'] === 'all' ? 'selected' : '' ?>>All expenses</option>
+                    <option value="direct" <?= $s['gross_basis'] === 'direct' ? 'selected' : '' ?>>Direct costs only</option>
+                </select>
+                <button class="btn-ghost" type="submit">Apply</button>
+            </div>
+            <?php if ($s['gross_basis'] === 'direct' && $s['expenses'] > 0 && $s['direct_costs'] <= 0): ?>
+                <p class="alert-warning mt-3 text-xs">None of your <?= money($s['expenses']) ?> in expenses are marked as direct costs, so gross profit equals revenue. Mark categories under Expenses → Manage categories, or switch to "All expenses".</p>
+            <?php else: ?>
+                <p class="hint">"Direct costs only" uses the categories ticked as cost of service (detergent, water, power…). Everything else then counts as operating expenses.</p>
+            <?php endif; ?>
+        </form>
     </section>
 </div>
 

@@ -89,6 +89,7 @@ $router->group(['auth', 'role:admin'], function ($r) {
 
     $r->get('/reports', [ReportController::class, 'index']);
     $r->get('/reports/export', [ReportController::class, 'export']);
+    $r->post('/reports/basis', [ReportController::class, 'setBasis']);
 
     $r->get('/users', [UserController::class, 'index']);
     $r->get('/users/create', [UserController::class, 'create']);

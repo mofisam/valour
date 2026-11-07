@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\{ActivityLog, Setting};
 use App\Services\ReportService;
 
 class ReportController extends Controller
@@ -45,5 +46,15 @@ class ReportController extends Controller
         $from = $valid($from) ? $from : date('Y-m-01');
         $to   = $valid($to) ? $to : date('Y-m-d');
         return $from <= $to ? [$from, $to] : [$to, $from];
+    }
+
+    /** Choose whether gross profit deducts all expenses or only direct costs. */
+    public function setBasis(): void
+    {
+        $basis = $this->request->input('basis') === 'direct' ? 'direct' : 'all';
+        Setting::set('gross_profit_basis', $basis);
+        ActivityLog::log('settings.updated', 'settings', null, 'Gross profit now deducts ' . ($basis === 'all' ? 'all expenses' : 'direct costs only'));
+        $this->flash('success', 'Gross profit now deducts ' . ($basis === 'all' ? 'all expenses.' : 'direct costs only.'));
+        back('/reports');
     }
 }

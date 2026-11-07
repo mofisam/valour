@@ -2,7 +2,7 @@
     <a href="<?= url('/expenses') ?>" class="text-sm text-link hover:underline">Back to expenses</a>
     <h1 class="font-display text-2xl font-bold">Expense categories</h1>
     <p class="mt-1 max-w-2xl text-sm text-muted">Tick <strong>Direct cost</strong> for costs of delivering the service (detergent, water, power, generator fuel).
-        These are subtracted from revenue to give <strong>gross profit</strong>. All other categories are operating expenses.</p>
+        On the Reports page you can choose whether gross profit deducts <em>all expenses</em> or <em>only direct costs</em>. With "direct costs only", these are subtracted from revenue to give gross profit and the rest are operating expenses.</p>
 </div>
 
 <section class="card">
