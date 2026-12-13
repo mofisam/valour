@@ -15,6 +15,7 @@ $adminItems = [
     ['/reports',  'Reports',          'M4 20V10M10 20V4M16 20v-7M22 20H2'],
     ['/activity', 'Activity log',     'M12 8v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
     ['/services', 'Services & prices','M20 12l-8 8-9-9V3h8l9 9zM7.5 7.5h.01'],
+    ['/backup',   'Backup & export',  'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3'],
     ['/users',    'Staff',            'M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 10a4 4 0 100-8 4 4 0 000 8zM21 20v-2a4 4 0 00-3-3.9'],
 ];
 $icon = fn($d) => '<svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="' . $d . '"/></svg>';

@@ -54,9 +54,12 @@ $attentionCount = count($attention['overdue']) + count($attention['waiting']) + 
         <div class="mt-1"><?= $delta($i['rev_mtd'], $i['rev_prev']) ?></div>
     </a>
     <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Net profit for the month</div><?= icon_chip('percent', $i['net_mtd'] < 0 ? 'red' : 'green') ?></div>
-        <div class="num mt-1 font-display text-2xl font-bold <?= $i['net_mtd'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($i['net_mtd']) ?></div>
-        <div class="mt-1"><?= $delta($i['net_mtd'], $i['net_prev']) ?></div>
+        <div class="flex items-start justify-between"><div class="text-sm text-muted">Net profit (carried forward)</div><?= icon_chip('percent', $i['net_total'] < 0 ? 'red' : 'green') ?></div>
+        <div class="num mt-1 font-display text-2xl font-bold <?= $i['net_total'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($i['net_total']) ?></div>
+        <div class="num mt-1 text-xs text-muted">
+            Brought forward <span class="<?= $i['net_bf'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($i['net_bf']) ?></span>
+            · this month <span class="<?= $i['net_mtd'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($i['net_mtd']) ?></span>
+        </div>
     </div>
     <a href="<?= url('/receivables') ?>" class="card card-pad block hover:border-red-400">
         <div class="flex items-start justify-between"><div class="text-sm text-muted">Receivables</div><?= icon_chip('file-text', 'red') ?></div>

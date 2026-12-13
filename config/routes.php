@@ -2,7 +2,7 @@
 /** @var App\Core\Router $router */
 
 use App\Controllers\{AuthController, DashboardController, CustomerController, JobController, InvoiceController,
-    PaymentController, ProcessStepController, CashController, NotificationController, ExpenseController, ExpenseCategoryController, ActivityController, ReceivablesController, ReminderController, ServiceController, ReportController, UserController, SettingsController};
+    PaymentController, BackupController, ProcessStepController, CashController, NotificationController, ExpenseController, ExpenseCategoryController, ActivityController, ReceivablesController, ReminderController, ServiceController, ReportController, UserController, SettingsController};
 use App\Controllers\Api\{CustomerSearchController, PricingController, ReminderDueController};
 
 // ---- Public ----
@@ -77,6 +77,11 @@ $router->group(['auth', 'role:admin'], function ($r) {
     $r->post('/services/{id}', [ServiceController::class, 'saveService']);
     $r->post('/clothing-types', [ServiceController::class, 'saveClothingType']);
     $r->post('/clothing-types/{id}', [ServiceController::class, 'saveClothingType']);
+
+    $r->get('/backup', [BackupController::class, 'index']);
+    $r->post('/backup/database', [BackupController::class, 'database']);
+    $r->get('/backup/export', [BackupController::class, 'export']);
+    $r->get('/backup/export-all', [BackupController::class, 'exportAll']);
 
     $r->get('/cash', [CashController::class, 'index']);
     $r->get('/receivables', [ReceivablesController::class, 'index']);

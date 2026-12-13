@@ -2,7 +2,7 @@
 $me = auth();
 $S = fn($k, $d = '') => e(old($k, $settings[$k] ?? $d));
 $nav = [['profile', 'Your profile'], ['password', 'Password']];
-if (is_admin()) { $nav = array_merge($nav, [['business', 'Business details'], ['invoice', 'Invoices & payments'], ['activity', 'Activity log']]); }
+if (is_admin()) { $nav = array_merge($nav, [['business', 'Business details'], ['invoice', 'Invoices & payments'], ['activity', 'Activity log'], ['backup', 'Backup & export']]); }
 ?>
 <h1 class="mb-6 font-display text-2xl font-bold">Settings</h1>
 
@@ -86,6 +86,12 @@ if (is_admin()) { $nav = array_merge($nav, [['business', 'Business details'], ['
                             <?php foreach (['classic' => 'Classic (black and white, prints cleanly)', 'modern' => 'Modern (coloured header)'] as $k => $l): ?><option value="<?= $k ?>" <?= ($settings['invoice_template'] ?? 'classic') === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?>
                         </select></div>
                     <div><label class="label" for="invoice_prefix">Invoice prefix</label><input class="input" id="invoice_prefix" name="invoice_prefix" maxlength="10" value="<?= $S('invoice_prefix', 'VE') ?>"><p class="hint">Numbers look like <?= e(strtoupper((string) ($settings['invoice_prefix'] ?? 'VE')) ?: 'VE') ?>-<?= date('y-m') ?>-001 and restart each month.</p></div>
+                    <div class="md:col-span-2">
+                        <label class="label" for="opening_net_profit">Net profit brought forward</label>
+                        <input class="input sm:max-w-xs <?= error('opening_net_profit') ? 'input-error' : '' ?>" type="number" step="0.01" id="opening_net_profit" name="opening_net_profit" value="<?= $S('opening_net_profit', '0') ?>">
+                        <p class="hint">Profit (or loss, as a negative number) from before you started using this system. It is added to the net profit that carries forward from month to month. Leave 0 if you started fresh.</p>
+                        <?php if ($m = error('opening_net_profit')): ?><p class="field-error"><?= e($m) ?></p><?php endif; ?>
+                    </div>
                     <div class="md:col-span-2"><label class="label" for="invoice_footer">Invoice footer</label><textarea class="input" rows="2" id="invoice_footer" name="invoice_footer"><?= $S('invoice_footer') ?></textarea></div>
                 </div>
             </section>
@@ -93,6 +99,12 @@ if (is_admin()) { $nav = array_merge($nav, [['business', 'Business details'], ['
             <div><button class="btn-primary" type="submit">Save business settings</button></div>
         </form>
 
+
+        <section id="backup" class="card card-pad scroll-mt-20">
+            <h2 class="panel-title flex items-center gap-2"><?= icon('shield', 'h-5 w-5 text-muted') ?> Backup &amp; export</h2>
+            <p class="text-sm text-muted">Download a full database backup or export your data to Excel.</p>
+            <a class="btn-primary mt-3" href="<?= url('/backup') ?>"><?= icon('download', 'h-4 w-4') ?> Open backup &amp; export</a>
+        </section>
 
         <section id="activity" class="card card-pad scroll-mt-20">
             <h2 class="panel-title flex items-center gap-2"><?= icon('activity', 'h-5 w-5 text-muted') ?> Activity log</h2>

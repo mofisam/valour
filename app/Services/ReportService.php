@@ -46,6 +46,18 @@ class ReportService extends Model
         return $out;
     }
 
+    /**
+     * Net profit carried forward into a period: everything earned and spent BEFORE $date, plus the opening
+     * balance the admin entered in Settings (can be negative). It does not reset at the start of a month.
+     */
+    public static function broughtForward(string $date): float
+    {
+        $opening = (float) setting('opening_net_profit', 0);
+        $rev = (float) self::scalar('SELECT COALESCE(SUM(j.total),0) FROM jobs j WHERE ' . self::BILLABLE . ' AND j.job_date < ?', [$date]);
+        $exp = (float) self::scalar('SELECT COALESCE(SUM(amount),0) FROM expenses WHERE expense_date < ?', [$date]);
+        return $opening + $rev - $exp;
+    }
+
     /** Numbers for the admin dashboard: month-to-date vs the same days last month, trend, status mix. */
     public static function adminInsights(): array
     {
@@ -85,6 +97,7 @@ class ReportService extends Model
             'rev_mtd' => $revMtd, 'rev_prev' => $revPrev,
             'exp_mtd' => $expMtd, 'exp_prev' => $expPrev,
             'net_mtd' => $revMtd - $expMtd, 'net_prev' => $revPrev - $expPrev,
+            'net_bf' => ($bf = self::broughtForward($monthStart)), 'net_total' => $bf + $revMtd - $expMtd,
             'cash_mtd' => $cash($monthStart, $today), 'cash_prev' => $cash($lastStart, $lastSameDay),
             'billed_month' => (float) $m['billed'], 'collected_month' => (float) $m['paid'],
             'avg_job' => (float) $m['avg_job'], 'jobs_month' => (int) $m['jobs'],
@@ -195,6 +208,8 @@ class ReportService extends Model
             'cash_bank'     => (float) $cash['total'] - (float) $cash['cash'],
             'gross_profit'  => $revenue - $costOfSales,
             'net_profit'    => $revenue - $expenses,
+            'brought_forward' => ($bf = self::broughtForward($from)),
+            'net_cumulative'  => $bf + $revenue - $expenses,
             'trend'         => self::trend($from, $to),
             'collection_rate' => $revenue > 0 ? max(0.0, min(100.0, round(($revenue - max(0.0, (float) $jobs['receivables'])) / $revenue * 100, 1))) : 0.0,
             'by_service'    => self::all(

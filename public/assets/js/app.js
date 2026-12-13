@@ -22,6 +22,7 @@
   // Prevent double submits
   document.addEventListener('submit', (e) => {
     if (e.defaultPrevented) return;
+    if (e.target.hasAttribute && e.target.hasAttribute('data-download')) return;   // file downloads: the page stays, so do not lock the button
     e.target.querySelectorAll('button[type=submit]').forEach((b) => {
       setTimeout(() => { b.disabled = true; }, 0);
     });

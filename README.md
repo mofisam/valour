@@ -120,6 +120,20 @@ Under **Services & prices** the admin sets, for each service:
 - **Process steps**: which statuses a job passes through (Pending → Washing / Dry cleaning / Ironing → Ready → Delivered). An ironing-only service simply has no Washing step, so staff only see the statuses that apply.
 - **Price list**: the price of every clothing type for that service (per-kg services are priced by weight). When staff submit a job, the admin opens it and clicks **Price from price list**, or edits the job to type prices in by hand.
 
+## Backup and export (admin)
+
+**Backup & export** in the sidebar:
+- **Download backup now**: a single .sql file with the whole database. Restore it with phpMyAdmin → Import, or `mysql -u root -p valour_empire < backup.sql`.
+- **Export to Excel**: customers, jobs, job items, payments, expenses and the activity log as CSV for any date range, or everything in one ZIP.
+- **Scheduled backups**: `php bin/backup.php` saves a backup into `storage/backups/` and keeps the newest 14 (`--keep=30` to change). On Windows use Task Scheduler to run it daily.
+
+Backups contain staff password hashes and customer details: keep them private, and copy them off the computer regularly.
+
+## Net profit carries forward
+
+The dashboard's **Net profit (carried forward)** does not reset each month: it is everything earned and spent before this month plus this month so far, and it can be negative.
+If you had profit or loss before using the system, enter it under Settings → Business details → *Net profit brought forward*. Reports show the period's profit, the amount brought forward, and the carried-forward total.
+
 ## Security: automatic sign-out
 
 Anyone who has not used the app for **10 minutes** is signed out (change it with `IDLE_MINUTES` in `.env`).

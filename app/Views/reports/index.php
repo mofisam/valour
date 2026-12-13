@@ -79,7 +79,9 @@ $neg = fn(float $v) => $v < 0 ? 'text-red-700 dark:text-red-300' : '';
                 <tr><td class="py-1.5 text-muted"><?= $s['gross_basis'] === 'all' ? 'Less: expenses' : 'Less: direct costs' ?></td><td class="text-right text-muted">(<?= money($s['cost_of_sales']) ?>)</td></tr>
                 <tr class="border-t border-line font-semibold"><td class="py-1.5">Gross profit</td><td class="text-right <?= $neg($s['gross_profit']) ?>"><?= money($s['gross_profit']) ?></td></tr>
                 <tr><td class="py-1.5 text-muted">Less: other operating expenses</td><td class="text-right text-muted">(<?= money($s['operating']) ?>)</td></tr>
-                <tr class="border-t-2 border-fg font-bold"><td class="py-2">Net profit</td><td class="text-right <?= $neg($s['net_profit']) ?>"><?= money($s['net_profit']) ?></td></tr>
+                <tr class="border-t-2 border-fg font-bold"><td class="py-2">Net profit for the period</td><td class="text-right <?= $neg($s['net_profit']) ?>"><?= money($s['net_profit']) ?></td></tr>
+                <tr><td class="py-1.5 text-muted">Brought forward from before <?= e(fdate($from, 'j M Y')) ?></td><td class="text-right <?= $neg($s['brought_forward']) ?>"><?= money($s['brought_forward']) ?></td></tr>
+                <tr class="border-t border-line font-bold"><td class="py-1.5">Net profit carried forward</td><td class="text-right <?= $neg($s['net_cumulative']) ?>"><?= money($s['net_cumulative']) ?></td></tr>
             </tbody>
         </table>
         <form method="post" action="<?= url('/reports/basis') ?>" class="mt-4 border-t border-line pt-3">
