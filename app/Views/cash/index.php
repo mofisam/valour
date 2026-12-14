@@ -10,7 +10,7 @@ $methodLabel = fn($m) => $m === 'cash' ? 'Cash' : ($m === 'pos' ? 'POS' : ucfirs
     <div>
         <a href="<?= url('/') ?>" class="text-sm text-link hover:underline">Dashboard</a>
         <h1 class="flex items-center gap-2 font-display text-2xl font-bold"><?= icon('wallet', 'h-6 w-6 text-sea') ?> Bank &amp; Cash</h1>
-        <p class="text-sm text-muted">Money actually received, <?= e(fdate($from, 'j M Y')) ?> to <?= e(fdate($to, 'j M Y')) ?>.</p>
+        <p class="text-sm text-muted">Money in hand after spending. Received and spent are for <?= e(fdate($from, 'j M Y')) ?> to <?= e(fdate($to, 'j M Y')) ?>.</p>
     </div>
     <form method="get" class="flex flex-wrap items-end gap-3">
         <?php if ($method !== ''): ?><input type="hidden" name="method" value="<?= e($method) ?>"><?php endif; ?>
@@ -31,24 +31,27 @@ $methodLabel = fn($m) => $m === 'cash' ? 'Cash' : ($m === 'pos' ? 'POS' : ucfirs
     <?php endforeach; ?>
 </div>
 
+<?php
+$cards = [
+    ['Cash balance',  'banknote', 'green', $bal['cash']],
+    ['Bank balance',  'bank',     'brass', $bal['bank']],
+    ['Total in cash and bank', 'wallet', 'sea', $bal['total']],
+];
+?>
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <?php foreach ($cards as [$label, $ic, $tone, $b]): ?>
+        <div class="card card-pad">
+            <div class="flex items-start justify-between"><div class="text-sm text-muted"><?= e($label) ?></div><?= icon_chip($ic, $b['closing'] < 0 ? 'red' : $tone) ?></div>
+            <div class="num mt-1 font-display text-2xl font-bold <?= $b['closing'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($b['closing']) ?></div>
+            <dl class="num mt-2 space-y-0.5 text-xs text-muted">
+                <div class="flex justify-between"><dt>Brought forward</dt><dd><?= money($b['opening']) ?></dd></div>
+                <div class="flex justify-between"><dt>+ Received</dt><dd><?= money($b['received']) ?></dd></div>
+                <div class="flex justify-between"><dt>− Spent</dt><dd><?= money($b['spent']) ?></dd></div>
+            </dl>
+        </div>
+    <?php endforeach; ?>
     <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Total received</div><?= icon_chip('wallet', 'sea') ?></div>
-        <div class="num mt-1 font-display text-2xl font-bold"><?= money($s['total']) ?></div>
-        <div class="mt-1 text-xs text-muted"><?= (int) $s['count'] ?> payment<?= $s['count'] === 1 ? '' : 's' ?><?= $s['count'] ? ' · average ' . money($s['total'] / $s['count']) : '' ?></div>
-    </div>
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Cash</div><?= icon_chip('banknote', 'green') ?></div>
-        <div class="num mt-1 font-display text-2xl font-bold"><?= money($s['cash']) ?></div>
-        <div class="mt-1 text-xs text-muted"><?= $s['total'] > 0 ? round($s['cash'] / $s['total'] * 100) . '% of received' : '—' ?></div>
-    </div>
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Bank</div><?= icon_chip('bank', 'brass') ?></div>
-        <div class="num mt-1 font-display text-2xl font-bold"><?= money($s['bank']) ?></div>
-        <div class="mt-1 text-xs text-muted"><?= $s['total'] > 0 ? round($s['bank'] / $s['total'] * 100) . '% of received' : '—' ?></div>
-    </div>
-    <div class="card card-pad">
-        <div class="text-sm text-muted">Bank breakdown</div>
+        <div class="text-sm text-muted">Bank received, by type</div>
         <dl class="num mt-2 space-y-1 text-sm">
             <div class="flex justify-between"><dt class="flex items-center gap-1.5 text-muted"><?= icon('bank', 'h-4 w-4') ?> Transfer</dt><dd><?= money($s['transfer']) ?></dd></div>
             <div class="flex justify-between"><dt class="flex items-center gap-1.5 text-muted"><?= icon('credit-card', 'h-4 w-4') ?> POS</dt><dd><?= money($s['pos']) ?></dd></div>
@@ -56,30 +59,7 @@ $methodLabel = fn($m) => $m === 'cash' ? 'Cash' : ($m === 'pos' ? 'POS' : ucfirs
         </dl>
     </div>
 </div>
-
-<!-- Money out (expenses) and the net movement, by where the money sits -->
-<div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Spent from cash</div><?= icon_chip('banknote', 'red') ?></div>
-        <div class="num mt-1 font-display text-xl font-bold"><?= money($s['spent_cash']) ?></div>
-    </div>
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Spent from bank</div><?= icon_chip('bank', 'red') ?></div>
-        <div class="num mt-1 font-display text-xl font-bold"><?= money($s['spent_bank']) ?></div>
-    </div>
-    <?php $netCash = $s['cash'] - $s['spent_cash']; $netBank = $s['bank'] - $s['spent_bank']; ?>
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Net cash movement</div><?= icon_chip('banknote', $netCash < 0 ? 'red' : 'green') ?></div>
-        <div class="num mt-1 font-display text-xl font-bold <?= $netCash < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($netCash) ?></div>
-        <div class="mt-1 text-xs text-muted">Cash received less cash spent</div>
-    </div>
-    <div class="card card-pad">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Net bank movement</div><?= icon_chip('bank', $netBank < 0 ? 'red' : 'green') ?></div>
-        <div class="num mt-1 font-display text-xl font-bold <?= $netBank < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($netBank) ?></div>
-        <div class="mt-1 text-xs text-muted">Bank received less bank spent</div>
-    </div>
-</div>
-<p class="mt-2 text-xs text-muted">Spending is for the same dates. Pick where each expense was paid from when you record it under Expenses.</p>
+<p class="mt-2 text-xs text-muted">Balance = what you started with + money received − expenses paid from it, as at <?= e(fdate($to, 'j M Y')) ?>. It carries forward, so it does not reset each month. Pick Cash or Bank when you record an expense.</p>
 
 <section class="card card-pad mt-6">
     <h2 class="panel-title">Received over time</h2>

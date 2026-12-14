@@ -31,6 +31,7 @@ class CashController extends Controller
             'to'      => $to,
             'method'  => $method,
             'sum'     => ReportService::cashSummary($from, $to, $method),
+            'bal'     => ReportService::cashBalances($from, $to),
             'rows'    => ReportService::paymentRows($from, $to, $method, $pager->perPage, $pager->offset),
             'pager'   => $pager,
         ]);

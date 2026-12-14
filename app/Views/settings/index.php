@@ -92,6 +92,15 @@ if (is_admin()) { $nav = array_merge($nav, [['business', 'Business details'], ['
                         <p class="hint">Profit (or loss, as a negative number) from before you started using this system. It is added to the net profit that carries forward from month to month. Leave 0 if you started fresh.</p>
                         <?php if ($m = error('opening_net_profit')): ?><p class="field-error"><?= e($m) ?></p><?php endif; ?>
                     </div>
+                    <div>
+                        <label class="label" for="opening_cash">Cash in hand when you started</label>
+                        <input class="input" type="number" step="0.01" id="opening_cash" name="opening_cash" value="<?= $S('opening_cash', '0') ?>">
+                    </div>
+                    <div>
+                        <label class="label" for="opening_bank">Bank balance when you started</label>
+                        <input class="input" type="number" step="0.01" id="opening_bank" name="opening_bank" value="<?= $S('opening_bank', '0') ?>">
+                    </div>
+                    <p class="hint md:col-span-2">These are the starting points for the Cash and Bank balances. From then on, money received adds to them and expenses paid from Cash or Bank take away from them. Leave 0 if you started fresh.</p>
                     <div class="md:col-span-2"><label class="label" for="invoice_footer">Invoice footer</label><textarea class="input" rows="2" id="invoice_footer" name="invoice_footer"><?= $S('invoice_footer') ?></textarea></div>
                 </div>
             </section>

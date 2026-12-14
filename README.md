@@ -129,6 +129,13 @@ Under **Services & prices** the admin sets, for each service:
 
 Backups contain staff password hashes and customer details: keep them private, and copy them off the computer regularly.
 
+## Cash and bank balances
+
+The **Bank / Cash balance** (dashboard card and the Bank & Cash page) is the money actually in hand after spending:
+starting balance + payments received − expenses paid from it. Each expense records whether it came from **Cash** or the **Bank**, and each payment is either cash or a bank payment (transfer, POS, other),
+so ₦1,000 received in cash and ₦300 spent in cash shows ₦700 cash. Like net profit it carries forward and never resets at month end.
+Set the starting balances under Settings → Business details (*Cash in hand when you started*, *Bank balance when you started*).
+
 ## Net profit carries forward
 
 The dashboard's **Net profit (carried forward)** does not reset each month: it is everything earned and spent before this month plus this month so far, and it can be negative.

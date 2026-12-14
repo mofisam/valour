@@ -99,6 +99,7 @@ class ReportService extends Model
             'net_mtd' => $revMtd - $expMtd, 'net_prev' => $revPrev - $expPrev,
             'net_bf' => ($bf = self::broughtForward($monthStart)), 'net_total' => $bf + $revMtd - $expMtd,
             'cash_mtd' => $cash($monthStart, $today), 'cash_prev' => $cash($lastStart, $lastSameDay),
+            'cash_pos' => self::cashPosition($today),
             'billed_month' => (float) $m['billed'], 'collected_month' => (float) $m['paid'],
             'avg_job' => (float) $m['avg_job'], 'jobs_month' => (int) $m['jobs'],
             'new_customers' => (int) self::scalar('SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL AND created_at >= ?', [$monthStart]),
@@ -204,6 +205,7 @@ class ReportService extends Model
             'expenses_bank' => (float) $exp['from_bank'],
             'operating'     => $expenses - $costOfSales,
             'cash_total'    => (float) $cash['total'],
+            'cash_bal'      => self::cashBalances($from, $to),
             'cash_cash'     => (float) $cash['cash'],
             'cash_bank'     => (float) $cash['total'] - (float) $cash['cash'],
             'gross_profit'  => $revenue - $costOfSales,
@@ -255,6 +257,49 @@ class ReportService extends Model
             }
         }
         return ['rows' => $rows, 'totals' => $totals];
+    }
+
+    /**
+     * Money actually in hand as at the end of $asOf: opening balance entered in Settings + payments received
+     * less expenses paid, split into Cash and Bank. It carries forward, so it never resets at month end.
+     */
+    public static function cashPosition(string $asOf): array
+    {
+        $in = self::first("SELECT COALESCE(SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END),0) AS c,
+                                  COALESCE(SUM(CASE WHEN method <> 'cash' THEN amount ELSE 0 END),0) AS b
+                           FROM payments WHERE DATE(paid_at) <= ?", [$asOf]);
+        $out = self::first("SELECT COALESCE(SUM(CASE WHEN paid_from = 'cash' THEN amount ELSE 0 END),0) AS c,
+                                   COALESCE(SUM(CASE WHEN paid_from = 'bank' THEN amount ELSE 0 END),0) AS b
+                            FROM expenses WHERE expense_date <= ?", [$asOf]);
+        $cash = (float) setting('opening_cash', 0) + (float) $in['c'] - (float) $out['c'];
+        $bank = (float) setting('opening_bank', 0) + (float) $in['b'] - (float) $out['b'];
+        return ['cash' => $cash, 'bank' => $bank, 'total' => $cash + $bank];
+    }
+
+    /** Cash and bank for a period: brought forward, received, spent and what is left at the end. */
+    public static function cashBalances(string $from, string $to): array
+    {
+        $open = self::cashPosition(date('Y-m-d', strtotime($from . ' -1 day')));
+        $in = self::first("SELECT COALESCE(SUM(CASE WHEN method = 'cash' THEN amount ELSE 0 END),0) AS c,
+                                  COALESCE(SUM(CASE WHEN method <> 'cash' THEN amount ELSE 0 END),0) AS b
+                           FROM payments WHERE DATE(paid_at) BETWEEN ? AND ?", [$from, $to]);
+        $out = self::first("SELECT COALESCE(SUM(CASE WHEN paid_from = 'cash' THEN amount ELSE 0 END),0) AS c,
+                                   COALESCE(SUM(CASE WHEN paid_from = 'bank' THEN amount ELSE 0 END),0) AS b
+                            FROM expenses WHERE expense_date BETWEEN ? AND ?", [$from, $to]);
+        $res = [];
+        foreach (['cash' => 'c', 'bank' => 'b'] as $k => $col) {
+            $res[$k] = [
+                'opening'  => $open[$k],
+                'received' => (float) $in[$col],
+                'spent'    => (float) $out[$col],
+                'closing'  => $open[$k] + (float) $in[$col] - (float) $out[$col],
+            ];
+        }
+        $res['total'] = [];
+        foreach (['opening', 'received', 'spent', 'closing'] as $f) {
+            $res['total'][$f] = $res['cash'][$f] + $res['bank'][$f];
+        }
+        return $res;
     }
 
     /** SQL fragment + params for a "Bank / Cash" payment filter. $method: '' | cash | bank | transfer | pos | other */
@@ -318,11 +363,7 @@ class ReportService extends Model
             }
         }
 
-        $out = self::first("SELECT COALESCE(SUM(CASE WHEN paid_from = 'cash' THEN amount ELSE 0 END),0) AS c, COALESCE(SUM(CASE WHEN paid_from = 'bank' THEN amount ELSE 0 END),0) AS b
-                            FROM expenses WHERE expense_date BETWEEN ? AND ?", [$from, $to]);
-
         return [
-            'spent_cash' => (float) $out['c'], 'spent_bank' => (float) $out['b'],
             'count' => (int) $t['n'], 'total' => (float) $t['total'], 'cash' => (float) $t['cash'],
             'transfer' => (float) $t['transfer'], 'pos' => (float) $t['pos'], 'other' => (float) $t['other'],
             'bank' => (float) $t['total'] - (float) $t['cash'],

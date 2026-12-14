@@ -11,7 +11,7 @@ class SettingsController extends Controller
 {
     private const BUSINESS_KEYS = [
         'business_name', 'business_tagline', 'business_address', 'business_phone', 'business_email',
-        'bank_name', 'bank_account_number', 'bank_account_name', 'opening_net_profit',
+        'bank_name', 'bank_account_number', 'bank_account_name', 'opening_net_profit', 'opening_cash', 'opening_bank',
         'invoice_template', 'invoice_prefix', 'invoice_footer',
     ];
 
@@ -73,6 +73,8 @@ class SettingsController extends Controller
             'invoice_template' => 'required|in:classic,modern',
             'invoice_prefix'   => 'max_length:10',
             'opening_net_profit' => 'numeric',
+            'opening_cash'     => 'numeric',
+            'opening_bank'     => 'numeric',
         ]);
         if ($errors) {
             Session::flashErrors($errors, $in);
@@ -89,7 +91,7 @@ class SettingsController extends Controller
         }
 
         foreach (self::BUSINESS_KEYS as $key) {
-            Setting::set($key, $key === 'opening_net_profit' ? (string) round((float) ($in[$key] ?? 0), 2) : ($in[$key] ?? ''));
+            Setting::set($key, in_array($key, ['opening_net_profit', 'opening_cash', 'opening_bank'], true) ? (string) round((float) ($in[$key] ?? 0), 2) : ($in[$key] ?? ''));
         }
         ActivityLog::log('settings.updated', 'settings', null, 'Business settings saved for ' . ($in['business_name'] ?? '') . ' (invoice style: ' . ($in['invoice_template'] ?? '') . ')');
         $this->flash('success', 'Business settings saved.');

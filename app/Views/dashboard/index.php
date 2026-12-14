@@ -67,9 +67,9 @@ $attentionCount = count($attention['overdue']) + count($attention['waiting']) + 
         <div class="mt-1 text-xs text-muted">from <?= (int) $owed['customers'] ?> customer<?= $owed['customers'] === 1 ? '' : 's' ?> · view ageing</div>
     </a>
     <a href="<?= url('/cash?from=' . $monthStart . '&to=' . date('Y-m-d')) ?>" class="card card-pad block hover:border-sea">
-        <div class="flex items-start justify-between"><div class="text-sm text-muted">Bank / Cash received</div><?= icon_chip('wallet', 'brass') ?></div>
-        <div class="num mt-1 font-display text-2xl font-bold"><?= money($i['cash_mtd']) ?></div>
-        <div class="mt-1"><?= $delta($i['cash_mtd'], $i['cash_prev']) ?></div>
+        <div class="flex items-start justify-between"><div class="text-sm text-muted">Bank / Cash balance</div><?= icon_chip('wallet', $i['cash_pos']['total'] < 0 ? 'red' : 'brass') ?></div>
+        <div class="num mt-1 font-display text-2xl font-bold <?= $i['cash_pos']['total'] < 0 ? 'text-red-700 dark:text-red-300' : '' ?>"><?= money($i['cash_pos']['total']) ?></div>
+        <div class="num mt-1 text-xs text-muted">Cash <?= money($i['cash_pos']['cash']) ?> · Bank <?= money($i['cash_pos']['bank']) ?> · after expenses</div>
     </a>
 </div>
 <?php endif; ?>

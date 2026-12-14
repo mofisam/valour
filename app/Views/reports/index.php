@@ -9,7 +9,7 @@ $cards = [
     ['Average revenue', money($s['avg_revenue']),         'Per job',                                           'bar-chart',    'brass'],
     ['Receivables',     money($s['receivables']),         'Billed but not yet paid',                           'file-text',    'red'],
     ['Total expenses',  money($s['expenses']),            'Cash ' . money($s['expenses_cash']) . ' · Bank ' . money($s['expenses_bank']),                            'credit-card',  'red'],
-    ['Bank / Cash',     money($s['cash_total']),          'Cash ' . money($s['cash_cash']) . ' · Bank ' . money($s['cash_bank']), 'wallet', 'brass'],
+    ['Bank / Cash',     money($s['cash_bal']['total']['closing']), 'Cash ' . money($s['cash_bal']['cash']['closing']) . ' · Bank ' . money($s['cash_bal']['bank']['closing']) . ' · after expenses', 'wallet', 'brass'],
     ['Gross profit',    money($s['gross_profit']),        ($s['gross_basis'] === 'all' ? 'Revenue less all expenses (' : 'Revenue less direct costs (') . money($s['cost_of_sales']) . ')',        'percent', 'green'],
 ];
 $neg = fn(float $v) => $v < 0 ? 'text-red-700 dark:text-red-300' : '';
